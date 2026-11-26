@@ -1,0 +1,139 @@
+﻿nome;anterior_ecommercePurchases;atual_ecommercePurchases;anterior_newUsers;atual_newUsers;anterior_purchaseRevenue;atual_purchaseRevenue;anterior_sessions;atual_sessions;tipo;dias
+AI Assistant;0.0;0.0;25.0;22.0;0.0;0.0;27.0;26.0;Grupo de canais;7
+Cross-network;0.0;0.0;21.0;11.0;0.0;0.0;23.0;12.0;Grupo de canais;7
+Direct;20.0;18.0;215.0;203.0;0.0;0.0;290.0;267.0;Grupo de canais;7
+Organic Search;6.0;16.0;405.0;400.0;0.0;0.0;712.0;639.0;Grupo de canais;7
+Organic Social;0.0;0.0;42.0;47.0;0.0;0.0;46.0;48.0;Grupo de canais;7
+Paid Search;0.0;0.0;46.0;32.0;0.0;0.0;61.0;38.0;Grupo de canais;7
+Paid Shopping;28.0;10.0;795.0;531.0;0.0;0.0;1244.0;846.0;Grupo de canais;7
+Paid Social;0.0;0.0;984.0;1680.0;0.0;0.0;1169.0;2047.0;Grupo de canais;7
+Referral;0.0;0.0;46.0;34.0;0.0;0.0;83.0;52.0;Grupo de canais;7
+Unassigned;0.0;4.0;3.0;4.0;0.0;0.0;9.0;39.0;Grupo de canais;7
+(data not available);0.0;0.0;15.0;9.0;0.0;0.0;15.0;9.0;Origem;7
+(direct);20.0;18.0;215.0;203.0;0.0;0.0;290.0;267.0;Origem;7
+(not set);0.0;4.0;1.0;0.0;0.0;0.0;7.0;35.0;Origem;7
+GoogleAds;0.0;0.0;2.0;4.0;0.0;0.0;2.0;4.0;Origem;7
+bing;0.0;0.0;15.0;14.0;0.0;0.0;23.0;19.0;Origem;7
+br.search.yahoo.com;0.0;0.0;1.0;5.0;0.0;0.0;1.0;5.0;Origem;7
+chatgpt.com;0.0;0.0;25.0;20.0;0.0;0.0;27.0;24.0;Origem;7
+duckduckgo;0.0;0.0;0.0;0.0;0.0;0.0;1.0;0.0;Origem;7
+facebook.com;0.0;0.0;29.0;17.0;0.0;0.0;30.0;17.0;Origem;7
+gemini.google.com;0.0;0.0;0.0;2.0;0.0;0.0;0.0;2.0;Origem;7
+google;32.0;26.0;1235.0;946.0;0.0;0.0;1996.0;1504.0;Origem;7
+insighthubb.com;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;7
+l.facebook.com;0.0;0.0;2.0;1.0;0.0;0.0;2.0;1.0;Origem;7
+l.instagram.com;0.0;0.0;3.0;1.0;0.0;0.0;4.0;2.0;Origem;7
+l.wl.co;0.0;0.0;9.0;7.0;0.0;0.0;15.0;8.0;Origem;7
+linktr.ee;0.0;0.0;16.0;18.0;0.0;0.0;21.0;19.0;Origem;7
+lm.facebook.com;0.0;0.0;1.0;1.0;0.0;0.0;2.0;1.0;Origem;7
+lp.ofertasromapneus.com.br;0.0;0.0;20.0;8.0;0.0;0.0;24.0;9.0;Origem;7
+lucashenrique089.github.io;0.0;0.0;0.0;1.0;0.0;0.0;2.0;4.0;Origem;7
+m.facebook.com;0.0;0.0;7.0;27.0;0.0;0.0;8.0;27.0;Origem;7
+meta;0.0;0.0;984.0;1680.0;0.0;0.0;1169.0;2047.0;Origem;7
+tagassistant.google.com;0.0;0.0;0.0;0.0;0.0;0.0;20.0;10.0;Origem;7
+trello.com;0.0;0.0;0.0;0.0;0.0;0.0;0.0;2.0;Origem;7
+yahoo;2.0;0.0;1.0;0.0;0.0;0.0;3.0;0.0;Origem;7
+(ai-assistant);0.0;0.0;25.0;22.0;0.0;0.0;27.0;26.0;Campanha;7
+(cross-network);0.0;0.0;15.0;9.0;0.0;0.0;15.0;9.0;Campanha;7
+(direct);20.0;18.0;215.0;203.0;0.0;0.0;290.0;267.0;Campanha;7
+(not set);0.0;4.0;5.0;1.0;0.0;0.0;11.0;36.0;Campanha;7
+(organic);6.0;16.0;405.0;396.0;0.0;0.0;712.0;635.0;Campanha;7
+(referral);0.0;0.0;89.0;86.0;0.0;0.0;130.0;105.0;Campanha;7
+04_Vendas_Ecomm_Catálogo;0.0;0.0;984.0;1680.0;0.0;0.0;1169.0;2047.0;Campanha;7
+LeadPesquisaDiretoFrioPneusGoogyear;0.0;0.0;0.0;3.0;0.0;0.0;0.0;3.0;Campanha;7
+PmaxVisitasGGmeuNegocio;0.0;0.0;2.0;1.0;0.0;0.0;2.0;1.0;Campanha;7
+[LOJA LAPA] [Search] [Leads] [LP] - Pneus Goodyear;0.0;0.0;1.0;0.0;0.0;0.0;2.0;0.0;Campanha;7
+[L][PMAX][VISITAS GG MEU NEGÓCIO];0.0;0.0;6.0;2.0;0.0;0.0;8.0;3.0;Campanha;7
+[Search] [Leads] [E-commerce] - Canal Distribuição [3k novembro];0.0;0.0;1.0;17.0;0.0;0.0;2.0;19.0;Campanha;7
+[Search] [Leads] [E-commerce] - Canal Distribuição [3k novembro] #2;0.0;0.0;36.0;5.0;0.0;0.0;47.0;8.0;Campanha;7
+[Search] [Leads] [LP] - Aros | TESTE WHATSAPP;0.0;0.0;0.0;1.0;0.0;0.0;0.0;1.0;Campanha;7
+[Search] [Leads] [LP] - Institucional;0.0;0.0;1.0;3.0;0.0;0.0;3.0;3.0;Campanha;7
+[Search] [Leads] [LP] - Serviços;0.0;0.0;0.0;2.0;0.0;0.0;0.0;3.0;Campanha;7
+[Search] [leads] [LP]  - Compra Online;0.0;0.0;2.0;0.0;0.0;0.0;2.0;0.0;Campanha;7
+[Shopping] [catálogo] - Site E-commerce;28.0;10.0;795.0;531.0;0.0;0.0;1244.0;846.0;Campanha;7
+[search] [leads] [LP] - Aro 15 e 16;0.0;0.0;0.0;2.0;0.0;0.0;0.0;2.0;Campanha;7
+AI Assistant;0.0;0.0;71.0;98.0;0.0;0.0;81.0;114.0;Grupo de canais;30
+Cross-network;0.0;0.0;95.0;76.0;0.0;0.0;105.0;84.0;Grupo de canais;30
+Direct;30.0;54.0;1180.0;960.0;0.0;0.0;1760.0;1401.0;Grupo de canais;30
+Organic Search;36.0;40.0;1618.0;1753.0;0.0;0.0;2702.0;2875.0;Grupo de canais;30
+Organic Social;0.0;0.0;115.0;140.0;0.0;0.0;119.0;149.0;Grupo de canais;30
+Paid Search;0.0;0.0;58.0;109.0;0.0;0.0;75.0;137.0;Grupo de canais;30
+Paid Shopping;26.0;60.0;3152.0;3050.0;0.0;0.0;4202.0;4390.0;Grupo de canais;30
+Paid Social;4.0;0.0;1189.0;3748.0;0.0;0.0;1487.0;4594.0;Grupo de canais;30
+Referral;0.0;0.0;166.0;164.0;0.0;0.0;265.0;311.0;Grupo de canais;30
+Unassigned;2.0;4.0;5.0;12.0;0.0;0.0;42.0;76.0;Grupo de canais;30
+(data not available);0.0;0.0;67.0;54.0;0.0;0.0;66.0;54.0;Origem;30
+(direct);30.0;54.0;1180.0;960.0;0.0;0.0;1760.0;1401.0;Origem;30
+(not set);2.0;4.0;4.0;2.0;0.0;0.0;40.0;66.0;Origem;30
+GoogleAds;0.0;0.0;1.0;10.0;0.0;0.0;1.0;10.0;Origem;30
+admin.glassdoor.com;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+alphavilleearredores.com.br;0.0;0.0;3.0;0.0;0.0;0.0;4.0;0.0;Origem;30
+aocr.org;0.0;0.0;0.0;4.0;0.0;0.0;0.0;4.0;Origem;30
+avg;0.0;0.0;1.0;0.0;0.0;0.0;2.0;0.0;Origem;30
+bing;0.0;0.0;70.0;62.0;0.0;0.0;80.0;91.0;Origem;30
+br.search.yahoo.com;0.0;2.0;8.0;12.0;0.0;0.0;12.0;22.0;Origem;30
+chatgpt.com;0.0;0.0;68.0;95.0;0.0;0.0;76.0;111.0;Origem;30
+claude.ai;0.0;0.0;1.0;0.0;0.0;0.0;2.0;0.0;Origem;30
+duckduckgo;0.0;0.0;1.0;1.0;0.0;0.0;2.0;4.0;Origem;30
+ensun.io;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+facebook.com;0.0;0.0;32.0;64.0;0.0;0.0;32.0;65.0;Origem;30
+gemini.google.com;0.0;0.0;1.0;3.0;0.0;0.0;2.0;3.0;Origem;30
+gipkd.com;0.0;0.0;0.0;1.0;0.0;0.0;0.0;1.0;Origem;30
+google;62.0;96.0;4776.0;4858.0;0.0;0.0;6872.0;7280.0;Origem;30
+google.com;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+ig;0.0;0.0;1.0;0.0;0.0;0.0;3.0;0.0;Origem;30
+insighthubb.com;0.0;0.0;2.0;2.0;0.0;0.0;2.0;2.0;Origem;30
+insights.hotjar.com;0.0;0.0;0.0;0.0;0.0;0.0;0.0;14.0;Origem;30
+instagram.com;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+l.facebook.com;0.0;0.0;3.0;4.0;0.0;0.0;4.0;5.0;Origem;30
+l.instagram.com;0.0;0.0;0.0;7.0;0.0;0.0;0.0;9.0;Origem;30
+l.wl.co;0.0;0.0;15.0;30.0;0.0;0.0;37.0;42.0;Origem;30
+linkedin.com;0.0;0.0;2.0;0.0;0.0;0.0;2.0;0.0;Origem;30
+linktr.ee;0.0;0.0;32.0;50.0;0.0;0.0;35.0;57.0;Origem;30
+lm.facebook.com;0.0;0.0;0.0;2.0;0.0;0.0;0.0;3.0;Origem;30
+lp.ofertasromapneus.com.br;0.0;0.0;101.0;71.0;0.0;0.0;127.0;88.0;Origem;30
+lucashenrique089.github.io;0.0;0.0;1.0;2.0;0.0;0.0;27.0;25.0;Origem;30
+m.facebook.com;0.0;0.0;75.0;63.0;0.0;0.0;75.0;67.0;Origem;30
+meta;4.0;0.0;1189.0;3748.0;0.0;0.0;1488.0;4594.0;Origem;30
+mobispirit.com;0.0;0.0;4.0;0.0;0.0;0.0;4.0;0.0;Origem;30
+openmultipleurl.com;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+outlook.live.com;0.0;0.0;0.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+perplexity.ai;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+quemfornece.com;0.0;0.0;1.0;1.0;0.0;0.0;1.0;1.0;Origem;30
+radar.getcommerce.com.br;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+scriblihelp.com;0.0;0.0;0.0;1.0;0.0;0.0;0.0;1.0;Origem;30
+search.google.com;0.0;0.0;0.0;0.0;0.0;0.0;58.0;0.0;Origem;30
+tagassistant.google.com;0.0;0.0;0.0;0.0;0.0;0.0;0.0;52.0;Origem;30
+toppoptoday.com;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+trello.com;0.0;0.0;0.0;0.0;0.0;0.0;20.0;22.0;Origem;30
+vahical.com;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+waze.com;0.0;0.0;0.0;1.0;0.0;0.0;0.0;1.0;Origem;30
+web.telegram.org;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Origem;30
+x.com;0.0;0.0;0.0;1.0;0.0;0.0;0.0;1.0;Origem;30
+yahoo;0.0;2.0;0.0;1.0;0.0;0.0;0.0;3.0;Origem;30
+(ai-assistant);0.0;0.0;71.0;98.0;0.0;0.0;81.0;114.0;Campanha;30
+(cross-network);0.0;0.0;67.0;54.0;0.0;0.0;66.0;54.0;Campanha;30
+(direct);30.0;54.0;1180.0;960.0;0.0;0.0;1761.0;1401.0;Campanha;30
+(not set);2.0;4.0;10.0;8.0;0.0;0.0;48.0;72.0;Campanha;30
+(organic);36.0;38.0;1617.0;1745.0;0.0;0.0;2639.0;2857.0;Campanha;30
+(referral);0.0;2.0;288.0;316.0;0.0;0.0;452.0;483.0;Campanha;30
+03_Fundo_Leads_Promoção;0.0;0.0;2.0;2.0;0.0;0.0;2.0;3.0;Campanha;30
+04_Vendas_Ecomm_Catálogo;4.0;0.0;1187.0;3746.0;0.0;0.0;1485.0;4594.0;Campanha;30
+LeadPesquisaDiretoFrioPneusGoogyear;0.0;0.0;0.0;3.0;0.0;0.0;0.0;3.0;Campanha;30
+PmaxVisitasGGmeuNegocio;0.0;0.0;1.0;7.0;0.0;0.0;1.0;7.0;Campanha;30
+[LOJA Guarulhos] [Search] [Leads] [LP] - Pneus Goodyear;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Campanha;30
+[LOJA LAPA] [Search] [Leads] [LP] - Pneus Goodyear;0.0;0.0;1.0;4.0;0.0;0.0;2.0;5.0;Campanha;30
+[LOJA PATRIARCA] [Search] [Leads] [LP] - Pneus Goodyear;0.0;0.0;6.0;3.0;0.0;0.0;10.0;4.0;Campanha;30
+[LOJA TITO] [Search] [Leads] [LP] - Pneus Goodyear;0.0;0.0;2.0;0.0;0.0;0.0;3.0;0.0;Campanha;30
+[L][PMAX][VISITAS GG MEU NEGÓCIO];0.0;0.0;28.0;22.0;0.0;0.0;39.0;30.0;Campanha;30
+[Search] [Leads] [E-commerce] - Canal Distribuição [3k novembro];0.0;0.0;0.0;18.0;0.0;0.0;0.0;21.0;Campanha;30
+[Search] [Leads] [E-commerce] - Canal Distribuição [3k novembro] #2;0.0;0.0;0.0;41.0;0.0;0.0;0.0;55.0;Campanha;30
+[Search] [Leads] [LP] - Aros | TESTE WHATSAPP;0.0;0.0;5.0;3.0;0.0;0.0;5.0;6.0;Campanha;30
+[Search] [Leads] [LP] - Institucional;0.0;0.0;3.0;7.0;0.0;0.0;4.0;10.0;Campanha;30
+[Search] [Leads] [LP] - Pneus Goodyear;0.0;0.0;1.0;0.0;0.0;0.0;1.0;0.0;Campanha;30
+[Search] [Leads] [LP] - Serviços;0.0;0.0;8.0;7.0;0.0;0.0;12.0;9.0;Campanha;30
+[Search] [leads] [LP]  - Barato/Promoção/Oferta;0.0;0.0;7.0;2.0;0.0;0.0;8.0;2.0;Campanha;30
+[Search] [leads] [LP]  - Compra Online;0.0;0.0;11.0;7.0;0.0;0.0;15.0;7.0;Campanha;30
+[Search] [leads] [LP] - Campanha Lojas;0.0;0.0;0.0;1.0;0.0;0.0;0.0;1.0;Campanha;30
+[Shopping] [catálogo] - Site E-commerce;26.0;60.0;3152.0;3050.0;0.0;0.0;4202.0;4390.0;Campanha;30
+[search] [leads] [LP] - Aro 15 e 16;0.0;0.0;1.0;6.0;0.0;0.0;1.0;6.0;Campanha;30
