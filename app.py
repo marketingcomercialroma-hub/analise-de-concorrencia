@@ -66,6 +66,21 @@ MEIOS = {
 st.set_page_config(page_title="Inteligência de Preços | Roma Pneus", layout="wide",
                    page_icon=LOGO_ROMA if os.path.exists(LOGO_ROMA) else None)
 
+# ---------- Página modelo da Vitrine Goodyear (abre numa aba nova: ?modelo=15) ----------
+# Quando o endereço tem ?modelo=<aro>, o app mostra SÓ a página modelo daquele aro e para aqui.
+if "modelo" in st.query_params:
+    import streamlit.components.v1 as componentes
+    from pagina_modelo import montar_pagina, escolher_por_aro
+    aro_pedido = int(st.query_params["modelo"]) if str(st.query_params["modelo"]).isdigit() else 0
+    vitrine_m = (pd.read_csv("vitrine_goodyear.csv", sep=";", encoding="utf-8-sig")
+                 if os.path.exists("vitrine_goodyear.csv") else pd.DataFrame())
+    escolhido = escolher_por_aro(vitrine_m).get(aro_pedido)
+    if escolhido is None:
+        st.warning(f"Não há pneu aro {aro_pedido} na vitrine da última coleta.")
+    else:
+        componentes.html(montar_pagina(escolhido), height=2700, scrolling=True)
+    st.stop()
+
 # Estilo da página: cores da Roma, textos menores e números em cartões
 st.markdown(f"""
 <style>
@@ -575,11 +590,22 @@ def montar_email(atual, sinais, nome, data, campanhas=None):
 # 6. ABAS
 # ============================================================
 
+# A aba de Black Friday só aparece em outubro e novembro (volta sozinha no ano seguinte)
+MOSTRAR_BF = date.today().month in (10, 11)
+nomes_abas = {"inicio": "🏠 Início", "vendidos": "🏆 Mais vendidos", "pesquisados": "🔎 Mais pesquisados",
+              "todos": "📋 Todos os pneus", "parcelas": "💳 Simulador de parcelas", "site": "📊 Site (GA4)",
+              "vendas": "💰 Vendas", "historico": "📈 Histórico de preços", "promocoes": "📣 Promoções",
+              "campanhas": "📢 Radar de campanhas", "bf": "🖤 Black Friday", "vitrine": "🛞 Vitrine Goodyear",
+              "ofertas": "🏷️ Ofertas ROMA", "marketplaces": "🛒 Marketplaces", "ideias": "💡 Ideias"}
+if not MOSTRAR_BF:
+    del nomes_abas["bf"]
+abas = dict(zip(nomes_abas, st.tabs(list(nomes_abas.values()))))
 (aba_inicio, aba_vendidos, aba_pesquisados, aba_todos, aba_parcelas, aba_site, aba_vendas, aba_historico,
- aba_promocoes, aba_campanhas, aba_bf, aba_vitrine, aba_ofertas, aba_ideias) = st.tabs(
-    ["🏠 Início", "🏆 Mais vendidos", "🔎 Mais pesquisados", "📋 Todos os pneus", "💳 Simulador de parcelas",
-     "📊 Site (GA4)", "💰 Vendas", "📈 Histórico de preços", "📣 Promoções", "📢 Radar de campanhas",
-     "🖤 Black Friday", "🛞 Vitrine Goodyear", "🏷️ Ofertas ROMA", "💡 Ideias"])
+ aba_promocoes, aba_campanhas, aba_vitrine, aba_ofertas, aba_ideias) = (
+    abas[k] for k in ["inicio", "vendidos", "pesquisados", "todos", "parcelas", "site", "vendas", "historico",
+                      "promocoes", "campanhas", "vitrine", "ofertas", "ideias"])
+aba_bf = abas.get("bf")
+aba_marketplaces = abas["marketplaces"]
 
 # Tabela de parcelas (1x a 12x) da última coleta
 marca_parcelas = os.path.getmtime(ARQUIVO_PARCELAS) if os.path.exists(ARQUIVO_PARCELAS) else 0
@@ -745,7 +771,7 @@ with aba_inicio:
 - **📋 Todos os pneus:** a tabela completa, com filtros por canal, tipo e situação, e download em planilha.
 - **💳 Simulador de parcelas:** quanto o cliente paga de 1x a 12x em cada loja.
 - **📊 Site (GA4)** e **💰 Vendas:** tráfego, Google Ads, pedidos faturados e conversão real.
-- **📈 Histórico**, **📣 Promoções**, **📢 Radar de campanhas** e **🖤 Black Friday:** o que mudou nos concorrentes.
+- **📈 Histórico**, **📣 Promoções** e **📢 Radar de campanhas** (e **🖤 Black Friday**, em outubro e novembro): o que mudou nos concorrentes.
 - **🛞 Vitrine Goodyear:** como a Pneu Store vende a Goodyear e o que a Roma pode melhorar no site.
 - **🏷️ Ofertas ROMA:** os pneus Continental em oferta no site da Roma, com o preço 'Por' e o estoque.
 - **💡 Ideias:** sugestões de ação a partir dos dados.
@@ -1032,96 +1058,97 @@ with aba_campanhas:
 # 8. BLACK FRIDAY
 # ============================================================
 
-with aba_bf:
-    bf = proxima_black_friday()
-    dias_bf = (bf - date.today()).days
-    hist_bf = carregar_historico(marca_tempo)
-    if not hist_bf.empty:
-        hist_bf = hist_bf[hist_bf["concorrente"].isin(concorrentes)]
-    campanhas_bf = campanhas_atuais[(campanhas_atuais["tipo"] == "Black Friday") &
-                                    (campanhas_atuais["status"] == "ativa")]
-    maquiados = alertas_black_friday(hist_bf)
+if MOSTRAR_BF:
+    with aba_bf:
+        bf = proxima_black_friday()
+        dias_bf = (bf - date.today()).days
+        hist_bf = carregar_historico(marca_tempo)
+        if not hist_bf.empty:
+            hist_bf = hist_bf[hist_bf["concorrente"].isin(concorrentes)]
+        campanhas_bf = campanhas_atuais[(campanhas_atuais["tipo"] == "Black Friday") &
+                                        (campanhas_atuais["status"] == "ativa")]
+        maquiados = alertas_black_friday(hist_bf)
 
-    j1, j2 = st.columns([1, 3])
-    janela_bf = j1.radio("Comparar com", [7, 15, 30], index=2, horizontal=True, key="janela_bf",
-                         format_func=lambda d: f"{d} dias")
-    variacoes = variacao_precos(hist_bf, janela_bf) if not hist_bf.empty else variacao_precos(pd.DataFrame())
-    mexeu = variacoes[variacoes["variacao"].abs() >= 0.02]
+        j1, j2 = st.columns([1, 3])
+        janela_bf = j1.radio("Comparar com", [7, 15, 30], index=2, horizontal=True, key="janela_bf",
+                             format_func=lambda d: f"{d} dias")
+        variacoes = variacao_precos(hist_bf, janela_bf) if not hist_bf.empty else variacao_precos(pd.DataFrame())
+        mexeu = variacoes[variacoes["variacao"].abs() >= 0.02]
 
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Dias para a Black Friday", max(dias_bf, 0), help=f"Black Friday em {bf.strftime('%d/%m/%Y')}")
-    k2.metric("Campanhas de Black Friday no ar", len(campanhas_bf))
-    k3.metric(f"Pneus com preço alterado ({janela_bf} dias)", mexeu["item"].nunique(),
-              help="PIX do concorrente subiu ou caiu 2% ou mais na janela escolhida.")
-    k4.metric("Possíveis preços maquiados", len(maquiados),
-              help="PIX atual 3% ou mais acima do menor PIX dos últimos 30 dias.")
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Dias para a Black Friday", max(dias_bf, 0), help=f"Black Friday em {bf.strftime('%d/%m/%Y')}")
+        k2.metric("Campanhas de Black Friday no ar", len(campanhas_bf))
+        k3.metric(f"Pneus com preço alterado ({janela_bf} dias)", mexeu["item"].nunique(),
+                  help="PIX do concorrente subiu ou caiu 2% ou mais na janela escolhida.")
+        k4.metric("Possíveis preços maquiados", len(maquiados),
+                  help="PIX atual 3% ou mais acima do menor PIX dos últimos 30 dias.")
 
-    # ---------- Gráfico: quem mexeu no preço ----------
-    st.subheader("📉 Quem mexeu no preço")
-    if mexeu.empty:
-        st.info(f"Nenhum pneu monitorado mudou 2% ou mais no PIX dos concorrentes nos últimos {janela_bf} dias.")
-    else:
-        g = mexeu.copy()
-        g["sentido"] = g["variacao"].map(lambda v: "Baixou" if v < 0 else "Subiu")
-        g["rotulo"] = g["variacao"].map(formatar_pct)
-        g = g.sort_values("variacao")
-        altura = max(320, 28 * g.groupby("concorrente").size().max() + 120)
-        fig = px.bar(g, x="variacao", y="pneu", color="sentido", orientation="h", text="rotulo",
-                     facet_col="concorrente", facet_col_spacing=0.18,
-                     color_discrete_map={"Baixou": "#0B7A3B", "Subiu": "#B00020"},
-                     hover_data={"inicio": ":.2f", "atual": ":.2f", "sentido": False},
-                     labels={"variacao": f"Variação do PIX em {janela_bf} dias", "pneu": " ", "sentido": "",
-                             "inicio": "PIX no início (R$)", "atual": "PIX hoje (R$)"})
-        fig.for_each_annotation(lambda a: a.update(text=f"<b>{a.text.split('=')[-1]}</b>"))
-        fig.update_traces(textposition="outside")
-        fig.update_xaxes(tickformat=".0%", zeroline=True, zerolinecolor="#111", zerolinewidth=2)
-        fig.update_yaxes(matches=None, showticklabels=True)
-        st.plotly_chart(estilo_grafico(fig, altura), width="stretch", key="grafico_mexeu_bf")
-        st.caption("Verde: o concorrente baixou o PIX. Vermelho: subiu. Só aparecem mudanças de 2% ou mais.")
+        # ---------- Gráfico: quem mexeu no preço ----------
+        st.subheader("📉 Quem mexeu no preço")
+        if mexeu.empty:
+            st.info(f"Nenhum pneu monitorado mudou 2% ou mais no PIX dos concorrentes nos últimos {janela_bf} dias.")
+        else:
+            g = mexeu.copy()
+            g["sentido"] = g["variacao"].map(lambda v: "Baixou" if v < 0 else "Subiu")
+            g["rotulo"] = g["variacao"].map(formatar_pct)
+            g = g.sort_values("variacao")
+            altura = max(320, 28 * g.groupby("concorrente").size().max() + 120)
+            fig = px.bar(g, x="variacao", y="pneu", color="sentido", orientation="h", text="rotulo",
+                         facet_col="concorrente", facet_col_spacing=0.18,
+                         color_discrete_map={"Baixou": "#0B7A3B", "Subiu": "#B00020"},
+                         hover_data={"inicio": ":.2f", "atual": ":.2f", "sentido": False},
+                         labels={"variacao": f"Variação do PIX em {janela_bf} dias", "pneu": " ", "sentido": "",
+                                 "inicio": "PIX no início (R$)", "atual": "PIX hoje (R$)"})
+            fig.for_each_annotation(lambda a: a.update(text=f"<b>{a.text.split('=')[-1]}</b>"))
+            fig.update_traces(textposition="outside")
+            fig.update_xaxes(tickformat=".0%", zeroline=True, zerolinecolor="#111", zerolinewidth=2)
+            fig.update_yaxes(matches=None, showticklabels=True)
+            st.plotly_chart(estilo_grafico(fig, altura), width="stretch", key="grafico_mexeu_bf")
+            st.caption("Verde: o concorrente baixou o PIX. Vermelho: subiu. Só aparecem mudanças de 2% ou mais.")
 
-    # ---------- 6 ideias por concorrente ----------
-    st.subheader("💡 O que cada concorrente está fazendo e o que a Roma pode aplicar")
-    ideias_bf = ideias_black_friday(campanhas_atuais, hist_bf if not hist_bf.empty else pd.DataFrame(),
-                                    base, dias=janela_bf)
-    colunas_bf = st.columns(len(concorrentes))
-    for coluna, loja in zip(colunas_bf, concorrentes):
-        with coluna:
-            st.markdown(f"#### {NOMES_LOJA.get(loja, loja)}")
-            dados_loja = ideias_bf[ideias_bf["concorrente"] == loja]
-            if dados_loja.empty:
-                st.caption("Sem movimentos detectados nesta coleta.")
-            for n, (_, i) in enumerate(dados_loja.iterrows(), 1):
-                with st.container(border=True):
-                    st.markdown(f"**{n}. {i['o_que_fazem']}**")
-                    st.markdown(f"👉 {i['roma_pode']}")
+        # ---------- 6 ideias por concorrente ----------
+        st.subheader("💡 O que cada concorrente está fazendo e o que a Roma pode aplicar")
+        ideias_bf = ideias_black_friday(campanhas_atuais, hist_bf if not hist_bf.empty else pd.DataFrame(),
+                                        base, dias=janela_bf)
+        colunas_bf = st.columns(len(concorrentes))
+        for coluna, loja in zip(colunas_bf, concorrentes):
+            with coluna:
+                st.markdown(f"#### {NOMES_LOJA.get(loja, loja)}")
+                dados_loja = ideias_bf[ideias_bf["concorrente"] == loja]
+                if dados_loja.empty:
+                    st.caption("Sem movimentos detectados nesta coleta.")
+                for n, (_, i) in enumerate(dados_loja.iterrows(), 1):
+                    with st.container(border=True):
+                        st.markdown(f"**{n}. {i['o_que_fazem']}**")
+                        st.markdown(f"👉 {i['roma_pode']}")
 
-    # ---------- Campanhas e preço maquiado (detalhe) ----------
-    if not campanhas_bf.empty:
-        with st.expander(f"🖤 Campanhas de Black Friday no ar ({len(campanhas_bf)})", expanded=True):
-            colunas = st.columns(3)
-            for i, (_, c) in enumerate(campanhas_bf.iterrows()):
-                with colunas[i % 3]:
-                    cartao_campanha(c)
-    if not maquiados.empty:
-        with st.expander(f"⚠️ Possíveis preços maquiados ({len(maquiados)})"):
-            tabela_m = maquiados.copy()
-            tabela_m["menor_30d"] = tabela_m["menor_30d"].map(formatar_real)
-            tabela_m["atual"] = tabela_m["atual"].map(formatar_real)
-            tabela_m["variacao"] = tabela_m["variacao"].map(formatar_pct)
-            st.dataframe(tabela_m.rename(columns={"concorrente": "Concorrente", "pneu": "Pneu",
-                                                  "menor_30d": "Menor PIX em 30 dias", "atual": "PIX atual",
-                                                  "variacao": "Alta"}),
-                         hide_index=True, width="stretch")
-            st.caption("Tática comum: subir o preço antes do evento para anunciar um desconto maior depois.")
-    if not mexeu.empty:
-        with st.expander("📋 Tabela de preços alterados"):
-            t = mexeu.sort_values(["concorrente", "variacao"]).copy()
-            t["inicio"] = t["inicio"].map(formatar_real)
-            t["atual"] = t["atual"].map(formatar_real)
-            t["variacao"] = t["variacao"].map(formatar_pct)
-            st.dataframe(t[["concorrente", "pneu", "inicio", "atual", "variacao"]].rename(columns={
-                "concorrente": "Concorrente", "pneu": "Pneu", "inicio": f"PIX há {janela_bf} dias",
-                "atual": "PIX hoje", "variacao": "Variação"}), hide_index=True, width="stretch")
+        # ---------- Campanhas e preço maquiado (detalhe) ----------
+        if not campanhas_bf.empty:
+            with st.expander(f"🖤 Campanhas de Black Friday no ar ({len(campanhas_bf)})", expanded=True):
+                colunas = st.columns(3)
+                for i, (_, c) in enumerate(campanhas_bf.iterrows()):
+                    with colunas[i % 3]:
+                        cartao_campanha(c)
+        if not maquiados.empty:
+            with st.expander(f"⚠️ Possíveis preços maquiados ({len(maquiados)})"):
+                tabela_m = maquiados.copy()
+                tabela_m["menor_30d"] = tabela_m["menor_30d"].map(formatar_real)
+                tabela_m["atual"] = tabela_m["atual"].map(formatar_real)
+                tabela_m["variacao"] = tabela_m["variacao"].map(formatar_pct)
+                st.dataframe(tabela_m.rename(columns={"concorrente": "Concorrente", "pneu": "Pneu",
+                                                      "menor_30d": "Menor PIX em 30 dias", "atual": "PIX atual",
+                                                      "variacao": "Alta"}),
+                             hide_index=True, width="stretch")
+                st.caption("Tática comum: subir o preço antes do evento para anunciar um desconto maior depois.")
+        if not mexeu.empty:
+            with st.expander("📋 Tabela de preços alterados"):
+                t = mexeu.sort_values(["concorrente", "variacao"]).copy()
+                t["inicio"] = t["inicio"].map(formatar_real)
+                t["atual"] = t["atual"].map(formatar_real)
+                t["variacao"] = t["variacao"].map(formatar_pct)
+                st.dataframe(t[["concorrente", "pneu", "inicio", "atual", "variacao"]].rename(columns={
+                    "concorrente": "Concorrente", "pneu": "Pneu", "inicio": f"PIX há {janela_bf} dias",
+                    "atual": "PIX hoje", "variacao": "Variação"}), hide_index=True, width="stretch")
 
 
 # ============================================================
@@ -1200,6 +1227,35 @@ with aba_vitrine:
             fig.update_xaxes(tickformat=".0%", zeroline=True, zerolinecolor="#111", zerolinewidth=2)
             st.plotly_chart(estilo_grafico(fig, max(320, 34 * len(g) + 100)), width="stretch", key="grafico_vitrine")
 
+        st.subheader("🖼️ Página modelo: um pneu de cada aro")
+        st.caption("Clique para abrir, numa aba nova, como a página desse pneu poderia ficar no site da Roma: "
+                   "SEO, fotos, ficha técnica, calculadora do jogo de 4 e o checklist para os marketplaces.")
+        from pagina_modelo import escolher_por_aro
+        escolhidos = escolher_por_aro(vitrine)
+        colunas_aro = st.columns(7)
+        for coluna, aro in zip(colunas_aro, range(13, 20)):
+            p = escolhidos.get(aro)
+            with coluna:
+                if p is None:
+                    st.markdown(f'<div class="cartao-multi" style="text-align:center"><div class="cartao-rotulo">Aro {aro}</div>'
+                                f'<div style="color:#5F6368;font-size:.85rem">Sem pneu aro {aro} na vitrine</div></div>',
+                                unsafe_allow_html=True)
+                    continue
+                foto = (f'<img src="{p.get("imagem")}" style="width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff">'
+                        if isinstance(p.get("imagem"), str) and p.get("imagem").startswith("http")
+                        else '<div style="aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;'
+                             'color:#5F6368;font-size:.8rem;border:1px dashed #ccc;border-radius:8px">sem foto</div>')
+                roma_tag = {"mesmo modelo": "✅ Roma vende", "só a medida": "🟡 Roma: só a medida"}.get(p.get("roma_tem"), "⚪ Roma não tem")
+                st.markdown(
+                    f'<div class="cartao-multi" style="padding:.5rem"><div class="cartao-rotulo">Aro {aro}</div>{foto}'
+                    f'<div style="font-size:.78rem;font-weight:700;line-height:1.25;margin:.35rem 0;min-height:3.1em">'
+                    f'{str(p.get("nome", ""))[:60]}</div>'
+                    f'<div style="font-size:.8rem">{formatar_real(p.get("preco_vista")).replace("$", "&#36;")} à vista</div>'
+                    f'<div style="font-size:.75rem;color:#5F6368">{roma_tag}</div>'
+                    f'<a href="?modelo={aro}" target="_blank" style="display:block;text-align:center;margin-top:.4rem;'
+                    f'background:#C40000;color:#fff;border-radius:8px;padding:.35rem 0;font-size:.8rem;font-weight:700;'
+                    f'text-decoration:none">Abrir página modelo ↗</a></div>', unsafe_allow_html=True)
+
         st.subheader("📋 Portfólio da vitrine")
         sit = st.multiselect("A Roma tem?", ["mesmo modelo", "só a medida", "não tem"],
                              default=["mesmo modelo", "só a medida", "não tem"], key="vitrine_sit")
@@ -1210,6 +1266,7 @@ with aba_vitrine:
             t[c] = t[c].map(formatar_real)
         t["dif_pix_pct"] = t["dif_pix_pct"].map(formatar_pct)
         t["frete_gratis"] = t["frete_gratis"].map(lambda f: "Sim" if f in (True, "True") else "")
+        t["avaliacoes"] = t["avaliacoes"].map(lambda a: "—" if pd.isna(a) else str(int(a)))
         colunas_v = {"nome": "Pneu na Pneu Store", "medida": "Medida", "preco_de": "Preço de", "preco_vista": "À vista",
                      "parcela": "Cartão", "avaliacoes": "Avaliações", "frete_gratis": "Frete grátis",
                      "roma_tem": "Roma tem?", "roma_nome": "Pneu na Roma", "roma_pix": "PIX Roma",
@@ -1243,9 +1300,11 @@ with aba_ofertas:
     st.markdown("**Pneus da aba de ofertas do site da Roma (Continental): o que está lá, o preço 'Por' e o "
                 "estoque.** Objetivo: girar esse estoque rápido.")
     if ofertas.empty or "preco_por" not in ofertas:
-        st.info("As ofertas aparecem depois da próxima coleta. Se continuar vazio, confira o endereço da aba "
-                "(URL_OFERTAS) no arquivo ofertas_roma.py.")
+        st.info("A aba **Ofertas ROMA** está fora do ar no site no momento. Quando a página voltar, a próxima "
+                "coleta puxa os pneus normalmente e eles aparecem aqui.")
     else:
+        st.caption(f"Pneus lidos na coleta de {ofertas['data_coleta'].iloc[0]}. Se a aba sair do ar no site, "
+                   "esta lista continua mostrando a última leitura.")
         com_estoque = ofertas[ofertas["estoque"] == "sim"]
         o1, o2, o3 = st.columns(3)
         o1.metric("Pneus em oferta", len(ofertas))
@@ -1262,6 +1321,100 @@ with aba_ofertas:
                      column_config={"Link": st.column_config.LinkColumn("Link", display_text="abrir")})
         st.caption("O preço riscado da página não é usado: ele não é um preço real de venda. "
                    "Os 6% da Roma não se aplicam nas ofertas.")
+
+
+# ============================================================
+# 8d. MARKETPLACES (pesquisa para a entrada no Mercado Livre em 2027)
+# ============================================================
+
+with aba_marketplaces:
+    import marketplaces_info as mi
+
+    st.markdown("**Como os pneus são vendidos nos marketplaces: quem vende, como monta o anúncio e o que a Roma "
+                "pode aprender antes de entrar no Mercado Livre em 2027.**")
+    st.caption(f"Pesquisa feita em {mi.DATA_PESQUISA} (dia de Black Friday, alguns preços em promoção). "
+               "Não é coleta automática: os dados ficam no arquivo marketplaces_info.py e são atualizados à mão.")
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Buscas de autopeças no ML", "21 mi/mês", help="Dado do Mercado Livre, nov/2024.")
+    m2.metric("Comissão no ML (autopeças)", "11% a 16%+", help="Clássico 11–14%, Premium 16% ou mais.")
+    m3.metric("Oficinas no 'Pneus com instalação'", "100+", help="Grande São Paulo, no lançamento (nov/2024).")
+    m4.metric("Lojas de pneus mapeadas", "15+", help="Lojas especializadas, marcas e varejistas nos marketplaces.")
+
+    # 1. Quem vende onde
+    st.subheader("🗺️ Quem vende onde")
+    simbolo = {"sim": "✅", "indicio": "🟡", "nao": "—", "": "?"}
+    matriz = pd.DataFrame(mi.MATRIZ)
+    for canal in mi.CANAIS:
+        matriz[canal] = matriz[canal].map(simbolo)
+    st.dataframe(matriz[["vendedor", *mi.CANAIS, "obs"]].rename(columns={"vendedor": "Vendedor", "obs": "Observação"}),
+                 hide_index=True, width="stretch")
+    st.caption("✅ confirmado · 🟡 há indício · — procurado e não encontrado · ? não verificado "
+               "(o Mercado Livre e a Amazon bloqueiam a leitura automática das páginas).")
+    with st.expander("Quem são as outras lojas"):
+        for l in mi.MATRIZ[4:]:
+            st.markdown(f"- **{l['vendedor']}:** {l['tipo']}. {l['obs']}")
+
+    # 2. Preço no marketplace x Roma
+    st.subheader("💲 Goodyear no Magalu x Roma (PIX)")
+    mk = pd.DataFrame(mi.PRECOS_MAGALU)
+    mk["medida"] = mk["pneu"].str.extract(r"(\d{3}/\d{2}R\d{2})")[0]
+    linhas_chave = ["maxlife", "efficientgrip performance", "efficientgrip suv", "direction"]
+    mk["linha"] = mk["pneu"].str.lower().map(lambda n: next((k for k in linhas_chave if k in n), ""))
+    mk["jogo"] = mk["pneu"].str.extract(r"Jogo (\d)")[0].fillna(1).astype(int)
+    roma_ref = (base.dropna(subset=["roma_preco_pix"]).drop_duplicates(["medida", "modelo"])
+                [["medida", "modelo", "roma_preco_pix"]].copy())
+    roma_ref["linha"] = roma_ref["modelo"].str.lower().map(lambda n: next((k for k in linhas_chave if k in n), ""))
+
+    def preco_roma(l):
+        achou = roma_ref[(roma_ref["medida"] == l["medida"]) & (roma_ref["linha"] == l["linha"]) & (l["linha"] != "")]
+        return achou["roma_preco_pix"].iloc[0] * l["jogo"] if not achou.empty else None
+
+    mk["roma_pix"] = mk.apply(preco_roma, axis=1)
+    mk["dif"] = (mk["roma_pix"] / mk["preco_pix"] - 1).where(mk["roma_pix"].notna())
+    comparaveis = mk.dropna(subset=["roma_pix"])
+    if not comparaveis.empty:
+        c1, c2 = st.columns(2)
+        c1.metric("Pneus comparáveis", f"{len(comparaveis)} de {len(mk)}")
+        c2.metric("Roma mais barata em", f"{int((comparaveis['dif'] < 0).sum())} de {len(comparaveis)}")
+    t = mk.copy()
+    t["preco_pix"] = t["preco_pix"].map(formatar_real)
+    t["roma_pix"] = t["roma_pix"].map(lambda v: formatar_real(v) if pd.notna(v) else "Roma não tem")
+    t["dif"] = t["dif"].map(lambda v: f"{v:+.1%}".replace(".", ",") if pd.notna(v) else "")
+    t["avaliacoes"] = t["avaliacoes"].map(lambda v: f"{int(v):,}".replace(",", ".") if pd.notna(v) else "—")
+    colunas_mk = {"pneu": "Pneu", "vendedor": "Vendedor no Magalu", "preco_pix": "Magalu | PIX",
+                  "parcelas": "Parcelas", "avaliacoes": "Avaliações", "roma_pix": "Roma | PIX", "dif": "Roma x Magalu"}
+    st.dataframe(t[list(colunas_mk)].rename(columns=colunas_mk), hide_index=True, width="stretch")
+    st.caption("Preços do Magalu lidos em 27/11 (Black Friday); o preço da Roma é o da última coleta do painel. "
+               "Negativo = Roma mais barata. No jogo de 4, a Roma está multiplicada por 4.")
+
+    # 3. Como os anúncios são montados
+    st.subheader("🧩 Como os anúncios de pneu são montados")
+    for i in range(0, len(mi.APRENDIZADOS), 2):
+        colunas = st.columns(2)
+        for col, (titulo, texto) in zip(colunas, mi.APRENDIZADOS[i:i + 2]):
+            with col.container(border=True):
+                st.markdown(f"**{titulo}**")
+                st.write(texto)
+
+    # 4. Mercado Livre
+    st.subheader("🟡 Mercado Livre: o que saber antes de entrar")
+    for titulo, texto in mi.MERCADO_LIVRE:
+        st.markdown(f"- **{titulo}:** {texto}")
+
+    # 5. Ideias para 2027
+    st.subheader("🚀 Ideias para a entrada da Roma em 2027")
+    prioridade = st.multiselect("Prioridade", ["Alta", "Média", "Baixa"], default=["Alta", "Média", "Baixa"],
+                                key="mkt_prioridade")
+    COR_PRIORIDADE = {"Alta": "🔴", "Média": "🟠", "Baixa": "🟢"}
+    for prio, titulo, texto in mi.IDEIAS_2027:
+        if prio in prioridade:
+            with st.expander(f"{COR_PRIORIDADE[prio]} {titulo}"):
+                st.write(texto)
+
+    with st.expander("📚 Fontes da pesquisa"):
+        for nome, link in mi.FONTES:
+            st.markdown(f"- [{nome}]({link})")
 
 
 # ============================================================
@@ -1962,9 +2115,22 @@ with aba_vendas:
         # Os períodos de vendas vão até o ÚLTIMO DIA DA PLANILHA (inclui hoje, se a venda de hoje já foi lançada)
         fim_v = min(HOJE, max(ONTEM, ultima_venda))
         rotulo_fim = "hoje" if fim_v == HOJE else "ontem"
-        opcoes_p = ["Um dia", "Últimos 7 dias", "Últimos 30 dias", "Mês atual", f"Ano até {rotulo_fim}"]
+        opcoes_p = ["Um dia", "Últimos 7 dias", "Últimos 30 dias", "Mês atual", f"Ano até {rotulo_fim}",
+                    "Escolher datas"]
         periodo = st.radio("Período", opcoes_p, index=2, horizontal=True, key="vendas_periodo")
-        if periodo == "Um dia":
+        if periodo == "Escolher datas":
+            # Calendário: escolha o primeiro e o último dia (dá para voltar até a primeira venda da planilha)
+            escolha = st.date_input("De / até", value=(fim_v - pd.Timedelta(days=29), fim_v),
+                                    min_value=vendas_df["data"].min(), max_value=fim_v,
+                                    format="DD/MM/YYYY", key="vendas_datas")
+            if isinstance(escolha, (list, tuple)) and len(escolha) == 2:
+                ini, fim = pd.Timestamp(escolha[0]), pd.Timestamp(escolha[1])
+            else:                                   # enquanto só o primeiro dia foi clicado
+                ini = fim = pd.Timestamp(escolha[0] if isinstance(escolha, (list, tuple)) else escolha)
+            duracao = (fim - ini).days + 1
+            ini_ant, fim_ant = ini - pd.Timedelta(days=duracao), ini - pd.Timedelta(days=1)
+            texto_comp = f"os {duracao} dias anteriores ({ini_ant:%d/%m} a {fim_ant:%d/%m})"
+        elif periodo == "Um dia":
             ini, ini_ant = escolher_dia("vendas", vendas_df["data"].min(), padrao=min(HOJE, ultima_venda))
             fim, fim_ant = ini, ini_ant
             texto_comp = nome_dia(ini_ant)
@@ -2132,6 +2298,39 @@ with aba_vendas:
         st.caption("Positivo em 'Roma x menor PIX' = Roma mais cara que o concorrente mais barato. "
                    "Pneu monitorado sem venda e com Roma mais cara é o primeiro lugar para olhar.")
 
+        # ---------- Calendário de vendas do ano ----------
+        ano_cal = fim_v.year
+        st.subheader(f"📅 Calendário de vendas de {ano_cal}")
+        por_dia = (vendas_df[vendas_df["data"].dt.year == ano_cal].groupby("data")
+                   .agg(receita=("valor", "sum"), pedidos=("pedido", "nunique")))
+        dias_ano = pd.date_range(f"{ano_cal}-01-01", fim_v, freq="D")
+        cal = por_dia.reindex(dias_ano).fillna(0).rename_axis("data").reset_index()
+        cal["semana"] = ((cal["data"] - pd.Timestamp(f"{ano_cal}-01-01")).dt.days
+                         + pd.Timestamp(f"{ano_cal}-01-01").weekday()) // 7
+        cal["dia_sem"] = cal["data"].dt.weekday
+        valores = cal.pivot(index="dia_sem", columns="semana", values="receita")
+        textos = cal.pivot(index="dia_sem", columns="semana", values="data")
+        dica = textos.apply(lambda col: col.map(lambda d: d.strftime("%d/%m") if pd.notna(d) else ""))
+        fig_cal = px.imshow(valores, color_continuous_scale=["#F4F5F7", "#F7B5B5", "#C40000", "#6B0000"],
+                            aspect="auto", labels={"color": "Receita (R$)", "x": "", "y": ""})
+        fig_cal.update_traces(customdata=dica.values, xgap=3, ygap=3,
+                              hovertemplate="%{customdata}: R$ %{z:,.0f}<extra></extra>")
+        inicio_mes = [((pd.Timestamp(f"{ano_cal}-{m:02d}-01") - pd.Timestamp(f"{ano_cal}-01-01")).days
+                       + pd.Timestamp(f"{ano_cal}-01-01").weekday()) // 7 for m in range(1, fim_v.month + 1)]
+        fig_cal.update_xaxes(tickvals=inicio_mes, side="top",
+                             ticktext=["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov",
+                                       "dez"][:len(inicio_mes)], showgrid=False)
+        fig_cal.update_yaxes(tickvals=list(range(7)), ticktext=["seg", "ter", "qua", "qui", "sex", "sáb", "dom"],
+                             showgrid=False)
+        fig_cal.update_layout(height=260, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="white",
+                              coloraxis_colorbar=dict(thickness=10, tickprefix="R$ "))
+        st.plotly_chart(fig_cal, width="stretch", key="calendario_vendas")
+        melhor = por_dia["receita"].idxmax() if not por_dia.empty else None
+        if melhor is not None:
+            st.caption(f"Cada quadrado é um dia; quanto mais escuro, maior a receita. Melhor dia do ano: "
+                       f"{melhor:%d/%m} ({formatar_real(por_dia['receita'].max())}, "
+                       f"{int(por_dia.loc[melhor, 'pedidos'])} pedidos). Para ver um período, use 'Escolher datas' acima.")
+
         # ---------- Google Ads x vendas ----------
         if ads_v is not None and not ads_v.empty:
             st.subheader("📣 Google Ads x vendas faturadas")
@@ -2146,3 +2345,42 @@ with aba_vendas:
                         if custo_a else "—",
                         help="Receita faturada total ÷ investimento. Não é o ROAS do Google Ads: inclui vendas "
                              "de todos os canais.")
+
+        # ---------- Métricas de marketing (custo de mídia por resultado) ----------
+        st.subheader("🎯 Métricas de marketing")
+        ads_p = recorte(ads_v, ini, fim) if ads_v is not None and not ads_v.empty else pd.DataFrame()
+        custo_p = ads_p["custo"].sum() if not ads_p.empty else 0.0
+        cliques_p = ads_p["cliques"].sum() if not ads_p.empty else 0
+        cli_dia = carregar_csv("clientes_dia.csv", marca_de("clientes_dia.csv"))
+        cli_res = carregar_csv("clientes_resumo.csv", marca_de("clientes_resumo.csv"))
+        novos_p = None
+        if not cli_dia.empty:
+            cli_dia["data"] = pd.to_datetime(cli_dia["data"])
+            novos_p = int(recorte(cli_dia, ini, fim)["clientes_novos"].sum())
+        ltv = float(cli_res["ltv"].iloc[0]) if not cli_res.empty else None
+        cac = custo_p / novos_p if novos_p else None
+        mk = st.columns(5)
+        mk[0].metric("CPC", formatar_real(custo_p / cliques_p) if cliques_p else "—",
+                     help="Custo por clique = investimento no Google Ads ÷ cliques no período.")
+        mk[1].metric("Custo por pedido", formatar_real(custo_p / ra["pedidos"]) if ra["pedidos"] and custo_p else "—",
+                     help="Investimento no Google Ads ÷ pedidos faturados do período (todos os canais).")
+        mk[2].metric("CAC", formatar_real(cac) if cac else "—",
+                     help="Custo de aquisição de cliente = investimento no Google Ads ÷ clientes que compraram pela "
+                          "primeira vez no período. Considera só a mídia: sem salários, ferramentas e frete.")
+        mk[3].metric("LTV (até agora)", formatar_real(ltv) if ltv else "—",
+                     help="Receita média por cliente desde a primeira venda da planilha. Com menos de um ano de "
+                          "histórico, ele ainda está subestimado: cresce conforme os clientes voltam.")
+        mk[4].metric("LTV ÷ CAC", f"{ltv / cac:.1f}x".replace(".", ",") if ltv and cac else "—",
+                     help="Quantas vezes a receita de um cliente paga o custo de trazê-lo. Acima de 3x é o "
+                          "referencial mais usado; abaixo de 1x, a mídia custa mais do que o cliente traz.")
+        if not cli_res.empty:
+            r = cli_res.iloc[0]
+            st.caption(f"{int(r['clientes'])} clientes desde {pd.Timestamp(r['desde']):%d/%m/%Y} · "
+                       f"{porcento(r['recompra_pct'])} voltaram a comprar · {str(round(r['pedidos_por_cliente'], 2)).replace('.', ',')} "
+                       f"pedidos por cliente · {novos_p if novos_p is not None else '—'} clientes novos no período.")
+        else:
+            st.caption("CAC e LTV aparecem depois da próxima coleta (o coletor agora gera clientes_dia.csv e "
+                       "clientes_resumo.csv, só com contagens, sem nomes).")
+        st.info("**CPL (custo por lead)** ainda não aparece: falta definir o que é um lead para a Roma (clique no "
+                "WhatsApp, formulário de contato, cadastro na newsletter ou carrinho iniciado). Com essa definição, "
+                "o painel puxa o número do GA4 e calcula o CPL. O CPM fica de fora por enquanto, como combinado.")

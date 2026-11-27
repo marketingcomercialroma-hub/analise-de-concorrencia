@@ -702,6 +702,13 @@ def coletar():
     except Exception as erro:
         print("Vendas: falha na leitura do Excel, preços salvos normalmente |", erro)
 
+    # Clientes novos e recorrentes (só contagens, sem nomes): base do CAC e do LTV na aba Vendas
+    try:
+        from clientes import coletar_clientes
+        coletar_clientes()
+    except Exception as erro:
+        print("Clientes: falha no cálculo, vendas salvas normalmente |", erro)
+
     # Dados do site da Roma no GA4 (usuários, páginas, buscas, itens). Precisa da chave em C:\chaves
     try:
         from ga4 import coletar_ga4

@@ -1,14 +1,4 @@
 ﻿data;campanha;tipo_campanha;custo;cliques;impressoes
-2025-10-22;[L] [PMAX Geral];Performance Max;109.554334;53.0;1180.0
-2025-10-22;[L][PMAX][VISITAS GG MEU NEGÓCIO];Performance Max;66.240899;88.0;37983.0
-2025-10-22;[Search] [Leads] [LP] - Aros | TESTE WHATSAPP;Search;186.222689;38.0;915.0
-2025-10-22;[Search] [Leads] [LP] - Institucional;Search;87.287151;34.0;104.0
-2025-10-22;[Search] [Leads] [LP] - Pneus Goodyear;Search;74.949657;16.0;170.0
-2025-10-22;[Search] [leads] [LP]  - Compra Online;Search;190.245668;46.0;936.0
-2025-10-22;[Search] [leads] [LP] - Campanha Lojas;Search;118.556551;30.0;72.0
-2025-10-22;[Shopping] [catálogo] - Site E-commerce;Shopping;82.63;166.0;10534.0
-2025-10-22;[VENDAS] [PMAX GERAL]  [Goodyear];Performance Max;217.157515;143.0;4747.0
-2025-10-22;[search] [leads] [LP] - Aro 15 e 16;Search;7.92;2.0;71.0
 2025-10-23;[L] [PMAX Geral];Performance Max;102.399692;35.0;1117.0
 2025-10-23;[L][PMAX][VISITAS GG MEU NEGÓCIO];Performance Max;61.463908;73.0;35112.0
 2025-10-23;[Search] [Leads] [LP] - Aros | TESTE WHATSAPP;Search;120.459258;31.0;777.0
@@ -3912,15 +3902,15 @@
 2026-11-20;[Search] [leads] [LP]  - Barato/Promoção/Oferta;Search;50.70125;11.0;371.0
 2026-11-20;[Search] [leads] [LP]  - Compra Online;Search;75.877206;22.0;574.0
 2026-11-20;[Search] [leads] [LP] - Campanha Lojas;Search;68.5972;18.0;208.0
-2026-11-20;[Shopping] [catálogo] - Site E-commerce;Shopping;41.46;101.0;6287.0
+2026-11-20;[Shopping] [catálogo] - Site E-commerce;Shopping;41.46;101.0;6284.0
 2026-11-20;[search] [leads] [LP] - Aro 15 e 16;Search;64.017114;14.0;244.0
 2026-11-21;[L][PMAX][VISITAS GG MEU NEGÓCIO];Performance Max;67.542615;37.0;21392.0
 2026-11-21;[Search] [Leads] [E-commerce] - Canal Distribuição [3k novembro];Search;159.697838;20.0;134.0
-2026-11-21;[Shopping] [catálogo] - Site E-commerce;Shopping;129.01;232.0;11610.0
+2026-11-21;[Shopping] [catálogo] - Site E-commerce;Shopping;129.01;232.0;11608.0
 2026-11-22;[Shopping] [catálogo] - Site E-commerce;Shopping;94.41;172.0;8917.0
 2026-11-23;[L][PMAX][VISITAS GG MEU NEGÓCIO];Performance Max;71.209746;35.0;26659.0
 2026-11-23;[Search] [Leads] [E-commerce] - Canal Distribuição [3k novembro];Search;172.158545;27.0;313.0
-2026-11-23;[Shopping] [catálogo] - Site E-commerce;Shopping;66.87;134.0;8582.0
+2026-11-23;[Shopping] [catálogo] - Site E-commerce;Shopping;66.87;134.0;8580.0
 2026-11-24;[LOJA Guarulhos] [Search] [Leads] [LP] - Pneus Goodyear;Search;39.820488;11.0;138.0
 2026-11-24;[LOJA LAPA] [Search] [Leads] [LP] - Pneus Goodyear;Search;34.228034;7.0;257.0
 2026-11-24;[LOJA PATRIARCA] [Search] [Leads] [LP] - Pneus Goodyear;Search;32.515678;5.0;104.0
@@ -3944,5 +3934,16 @@
 2026-11-25;[Search] [leads] [LP]  - Barato/Promoção/Oferta;Search;120.75129;34.0;771.0
 2026-11-25;[Search] [leads] [LP]  - Compra Online;Search;156.610843;35.0;746.0
 2026-11-25;[Search] [leads] [LP] - Campanha Lojas;Search;166.970103;34.0;334.0
-2026-11-25;[Shopping] [catálogo] - Site E-commerce;Shopping;41.52;79.0;4295.0
+2026-11-25;[Shopping] [catálogo] - Site E-commerce;Shopping;41.52;79.0;4292.0
 2026-11-25;[search] [leads] [LP] - Aro 15 e 16;Search;142.334132;32.0;840.0
+2026-11-26;[L][PMAX][VISITAS GG MEU NEGÓCIO];Performance Max;69.804919;35.0;33072.0
+2026-11-26;[Search] [Leads] [E-commerce] - Canal Distribuição [3k novembro];Search;336.388765;37.0;426.0
+2026-11-26;[Search] [Leads] [LP] - Aros | TESTE WHATSAPP;Search;108.417353;60.0;1007.0
+2026-11-26;[Search] [Leads] [LP] - Institucional;Search;190.078244;38.0;1060.0
+2026-11-26;[Search] [Leads] [LP] - Pneus Goodyear;Search;151.216464;42.0;909.0
+2026-11-26;[Search] [Leads] [LP] - Serviços;Search;49.755546;29.0;561.0
+2026-11-26;[Search] [leads] [LP]  - Barato/Promoção/Oferta;Search;69.240167;13.0;154.0
+2026-11-26;[Search] [leads] [LP]  - Compra Online;Search;168.87656;34.0;882.0
+2026-11-26;[Search] [leads] [LP] - Campanha Lojas;Search;153.159926;29.0;175.0
+2026-11-26;[Shopping] [catálogo] - Site E-commerce;Shopping;40.25;74.0;5996.0
+2026-11-26;[search] [leads] [LP] - Aro 15 e 16;Search;61.482505;8.0;261.0

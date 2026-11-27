@@ -7,7 +7,8 @@ Para que serve: ver como a Pneu Store vende a Goodyear na página da marca
 O que faz (chamado automaticamente pelo coletor.py a cada coleta):
   1. Lê a página da marca na Pneu Store: os pneus em destaque (nome, preço "de", à vista,
      parcelas, avaliações, frete grátis) e como a página é montada (títulos, banners, seções)
-  2. Lê o catálogo do site da Roma pela API do Magento (nome, preço e estoque)
+  2. Lê o catálogo do site da Roma pela API do Magento (nome, preço e estoque) e completa com a
+     lista monitorada (produtos_monitorados.csv), que funciona mesmo se o site da Roma não responder
   3. Procura cada pneu da vitrine na Roma: mesmo modelo, só a mesma medida, ou não tem
   4. Salva:
        - vitrine_goodyear.csv   -> os pneus da vitrine comparados com a Roma (foto de hoje)
@@ -132,7 +133,15 @@ def vitrine_pneustore():
         if "goodyear" not in (nome + " " + link).lower() and "kelly" not in (nome + " " + link).lower():
             continue
         vistos.add(link)
-        pneus.append({"nome": nome, "medida": medida(nome) or medida(link), "link": link, **ler_card(texto)})
+        imagem = ""
+        if img is not None:
+            imagem = img.get("src") or img.get("data-src") or ""
+            if (not imagem or imagem.startswith("data:")) and img.get("srcset"):
+                imagem = img["srcset"].split(",")[-1].split()[0]        # a maior versão da foto
+            if imagem.startswith("/"):
+                imagem = RAIZ_PNEUSTORE + imagem
+        pneus.append({"nome": nome, "medida": medida(nome) or medida(link), "link": link, "imagem": imagem,
+                      **ler_card(texto)})
 
     # Estrutura da página: títulos, banners e textos de destaque
     estrutura = []
@@ -157,7 +166,8 @@ def vitrine_pneustore():
 # 2. CATÁLOGO DA ROMA (API do Magento)
 # ============================================================
 
-def catalogo_roma():
+def catalogo_roma_api():
+    """Todos os produtos do site da Roma pela API do Magento (pode falhar se o site bloquear)."""
     campos = ("total_count items{name sku url_key stock_status "
               "price_range{minimum_price{regular_price{value} final_price{value}}}}")
     itens, pagina = [], 1
@@ -176,10 +186,43 @@ def catalogo_roma():
     linhas = []
     for i in itens:
         preco = (((i.get("price_range") or {}).get("minimum_price") or {}).get("final_price") or {}).get("value")
-        linhas.append({"roma_nome": i.get("name"), "roma_sku": i.get("sku"), "medida": medida(i.get("name")) or medida(i.get("url_key")),
+        linhas.append({"roma_nome": i.get("name"), "roma_sku": str(i.get("sku")),
+                       "medida": medida(i.get("name")) or medida(i.get("url_key")),
                        "roma_preco": preco, "roma_estoque": "sim" if i.get("stock_status") == "IN_STOCK" else "nao",
                        "roma_link": f"{RAIZ_ROMA}/{i.get('url_key')}" if i.get("url_key") else ""})
     return pd.DataFrame(linhas)
+
+
+def catalogo_roma_lista():
+    """Os pneus da lista monitorada (produtos_monitorados.csv), com o preço da Roma da última coleta.
+    Garante a comparação mesmo quando a API do site da Roma não responde."""
+    if not os.path.exists("produtos_monitorados.csv"):
+        return pd.DataFrame()
+    lista = pd.read_csv("produtos_monitorados.csv", sep=";", dtype=str)
+    lista = lista[lista.get("no_site_roma", pd.Series("Sim", index=lista.index)).fillna("Sim") == "Sim"]
+    precos = pd.DataFrame()
+    if os.path.exists("base_concorrencia.xlsx"):
+        precos = (pd.read_excel("base_concorrencia.xlsx").groupby("item", as_index=False)
+                  [["roma_preco_cheio", "roma_disponivel"]].first())
+        precos["item"] = precos["item"].astype(str)
+        lista = lista.merge(precos, on="item", how="left", suffixes=("_lista", ""))
+    linhas = []
+    for _, l in lista.iterrows():
+        preco = l.get("roma_preco_cheio")
+        linhas.append({"roma_nome": f"{l['medida']} {l['modelo']}", "roma_sku": str(l.get("sku_roma") or "").replace(".0", ""),
+                       "medida": medida(l["medida"]), "roma_preco": float(preco) if pd.notna(preco) else None,
+                       "roma_estoque": l.get("roma_disponivel"), "roma_link": l.get("url_roma") or ""})
+    return pd.DataFrame(linhas)
+
+
+def catalogo_roma():
+    """Junta as duas fontes: a API do site (catálogo completo) e a lista monitorada (sempre disponível)."""
+    api, lista = catalogo_roma_api(), catalogo_roma_lista()
+    if api.empty:
+        return lista
+    if lista.empty:
+        return api
+    return pd.concat([api, lista[~lista["roma_sku"].isin(api["roma_sku"])]], ignore_index=True)
 
 
 def procurar_na_roma(pneu, roma):
